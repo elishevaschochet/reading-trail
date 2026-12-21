@@ -7,7 +7,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="./trail-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="./trail-180.png">
 <style>
-@font-face{font-family:TrailI;src:url(data:font/ttf;base64,AAEAAAAKAIAAAwAgT1MvMkbhRKEAAAEoAAAAYGNtYXAADACcAAABkAAAADRnbHlm3QSjNgAAAcwAAAAqaGVhZDALxBEAAACsAAAANmhoZWEF8gGwAAAA5AAAACRobXR4AooAAAAAAYgAAAAGbG9jYQAVAAAAAAHEAAAABm1heHAABAAOAAABCAAAACBuYW1luBd1PQAAAfgAAABXcG9zdAAwAAAAAAJQAAAAJgABAAAAAQAAe+RVvF8PPPUAAwPoAAAAAOdOwDMAAAAA507AMwAyAAACJgLLAAAAAwACAAAAAAAAAAEAAAOY/yQAAAJYADIAMgImAAEAAAAAAAAAAAAAAAAAAAABAAEAAAACAAwAAQAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAwJYArwABQAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAPz8/PwAAAEkASQOY/yQAAAOYANwAAAAAAAAAAAAAAAAAAAAgAAACWAAAADIAAAAAAAIAAAADAAAAFAADAAEAAAAUAAQAIAAAAAQABAABAAAASf//AAAASf///7gAAQAAAAAAAAAAABUAAAABADIAAAImAssACwAAMzUzESM1IRUjETMVMqysAfSsrH0B0X19/i99AAAAAAAABAA2AAEAAAAAAAEABwAAAAEAAAAAAAIABAAHAAMAAQQJAAEADgALAAMAAQQJAAIACAAZVHJhaWwgSUJvbGQAVAByAGEAaQBsACAASQBCAG8AbABkAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAsAAA=) format('truetype');unicode-range:U+0049;font-weight:600 700}
+@font-face{font-family:TrailI;src:url(data:font/ttf;base64,AAEAAAAKAIAAAwAgT1MvMkbhRKEAAAEoAAAAYGNtYXAADACcAAABkAAAADRnbHlm3QSjNgAAAcwAAAAqaGVhZDALxPUAAACsAAAANmhoZWEF8gGwAAAA5AAAACRobXR4AooAAAAAAYgAAAAGbG9jYQAVAAAAAAHEAAAABm1heHAABAAOAAABCAAAACBuYW1luBd1PQAAAfgAAABXcG9zdAAwAAAAAAJQAAAAJgABAAAAAQAAe+RT9F8PPPUAAwPoAAAAAOdOwKUAAAAA507ApQAyAAACJgLLAAAAAwACAAAAAAAAAAEAAAOY/yQAAAJYADIAMgImAAEAAAAAAAAAAAAAAAAAAAABAAEAAAACAAwAAQAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAwJYArwABQAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAPz8/PwAAAEkASQOY/yQAAAOYANwAAAAAAAAAAAAAAAAAAAAgAAACWAAAADIAAAAAAAIAAAADAAAAFAADAAEAAAAUAAQAIAAAAAQABAABAAAASf//AAAASf///7gAAQAAAAAAAAAAABUAAAABADIAAAImAssACwAAMzUzESM1IRUjETMVMqysAfSsrH0B0X19/i99AAAAAAAABAA2AAEAAAAAAAEABwAAAAEAAAAAAAIABAAHAAMAAQQJAAEADgALAAMAAQQJAAIACAAZVHJhaWwgSUJvbGQAVAByAGEAaQBsACAASQBCAG8AbABkAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAsAAA=) format('truetype');unicode-range:U+0049;font-weight:600 700}
 *{box-sizing:border-box}
 :root{--ink:#203e35;--rust:#ad4726;--paper:#fbf5e7;--line:#d7caad}
 body{margin:0;color:var(--ink);font:600 clamp(17px,2.3vw,25px)/1.25 TrailI,"Trebuchet MS",system-ui,sans-serif;background:#203e35;display:grid;place-items:center;min-height:100dvh}
@@ -119,7 +119,8 @@ em{color:var(--rust);font-style:normal}
 .patch{background:var(--ink);color:white;border:6px double var(--paper);outline:3px solid var(--ink);border-radius:50%;width:1.7em;height:1.7em;display:grid;place-items:center;font-size:clamp(70px,11vw,124px)}
 .blend button{flex-direction:column}
 .blend svg{width:30px;height:30px}
-input{width:min(90%,800px);height:52px;appearance:none;background:#ced7be;border-radius:40px;cursor:pointer;touch-action:none}
+input[type=range]{width:min(90%,800px);height:52px;appearance:none;background:#ced7be;border-radius:40px;cursor:pointer;touch-action:none}
+#resetPin{display:block;margin:8px 0 18px;width:9em;max-width:100%;padding:10px;border:2px solid var(--line);border-radius:12px;text-align:center;font-size:22px;letter-spacing:.4em}
 input::-webkit-slider-thumb{appearance:none;background:var(--rust);border:4px solid #fff4dc;width:60px;height:60px;border-radius:50%}
 input::-moz-range-thumb{background:var(--rust);width:52px;height:52px;border-radius:50%}
 #notice{position:fixed;bottom:0;left:0;right:0;background:#fff1cb;text-align:center;font-size:16px;z-index:3}
@@ -235,11 +236,22 @@ function confirmReset(){
  panel.innerHTML=`<h2 id="parentTitle">Start fresh?</h2>
  <p>This permanently clears Reading Trail’s stars, assessment answers, practice list and reading progress in this browser only.</p>
  <p>Balloon Pop will start at the first question. This can’t be undone.</p>
+ <label for="resetPin">Enter the 4-digit parent PIN</label>
+ <input id="resetPin" type="password" inputmode="numeric" autocomplete="off" maxlength="4">
  <div class="row wide">${btn('Cancel','showParents()','dark')}${btn('Yes, reset progress','resetProgress()','primary')}</div>
  <p role="alert"></p>`;
- panel.querySelector('button').focus();
+ panel.querySelector('#resetPin').focus();
 }
 function resetProgress(){
+ const pin=panel.querySelector('#resetPin');
+ if(!panel.open||!pin)return;
+ if(pin.value!=='1234'){
+   panel.querySelector('[role="alert"]').textContent='Incorrect PIN. Progress has not been reset.';
+   pin.value='';
+   pin.focus();
+   return;
+ }
+ pin.value='';
  try{localStorage.removeItem(progressKey)}
  catch{
    panel.querySelector('[role="alert"]').textContent='Could not clear the save. Check browser storage permissions and try again.';
