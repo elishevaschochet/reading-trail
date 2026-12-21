@@ -7,7 +7,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="./trail-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="./trail-180.png">
 <style>
-@font-face{font-family:TrailI;src:url(data:font/ttf;base64,AAEAAAAKAIAAAwAgT1MvMkbhRKEAAAEoAAAAYGNtYXAADACcAAABkAAAADRnbHlm3QSjNgAAAcwAAAAqaGVhZDALwlEAAACsAAAANmhoZWEF8gGwAAAA5AAAACRobXR4AooAAAAAAYgAAAAGbG9jYQAVAAAAAAHEAAAABm1heHAABAAOAAABCAAAACBuYW1luBd1PQAAAfgAAABXcG9zdAAwAAAAAAJQAAAAJgABAAAAAQAAe+RZPF8PPPUAAwPoAAAAAOdOv1MAAAAA506/UwAyAAACJgLLAAAAAwACAAAAAAAAAAEAAAOY/yQAAAJYADIAMgImAAEAAAAAAAAAAAAAAAAAAAABAAEAAAACAAwAAQAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAwJYArwABQAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAPz8/PwAAAEkASQOY/yQAAAOYANwAAAAAAAAAAAAAAAAAAAAgAAACWAAAADIAAAAAAAIAAAADAAAAFAADAAEAAAAUAAQAIAAAAAQABAABAAAASf//AAAASf///7gAAQAAAAAAAAAAABUAAAABADIAAAImAssACwAAMzUzESM1IRUjETMVMqysAfSsrH0B0X19/i99AAAAAAAABAA2AAEAAAAAAAEABwAAAAEAAAAAAAIABAAHAAMAAQQJAAEADgALAAMAAQQJAAIACAAZVHJhaWwgSUJvbGQAVAByAGEAaQBsACAASQBCAG8AbABkAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAsAAA=) format('truetype');unicode-range:U+0049;font-weight:600 700}
+@font-face{font-family:TrailI;src:url(data:font/ttf;base64,AAEAAAAKAIAAAwAgT1MvMkbhRKEAAAEoAAAAYGNtYXAADACcAAABkAAAADRnbHlm3QSjNgAAAcwAAAAqaGVhZDALxBEAAACsAAAANmhoZWEF8gGwAAAA5AAAACRobXR4AooAAAAAAYgAAAAGbG9jYQAVAAAAAAHEAAAABm1heHAABAAOAAABCAAAACBuYW1luBd1PQAAAfgAAABXcG9zdAAwAAAAAAJQAAAAJgABAAAAAQAAe+RVvF8PPPUAAwPoAAAAAOdOwDMAAAAA507AMwAyAAACJgLLAAAAAwACAAAAAAAAAAEAAAOY/yQAAAJYADIAMgImAAEAAAAAAAAAAAAAAAAAAAABAAEAAAACAAwAAQAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAwJYArwABQAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAPz8/PwAAAEkASQOY/yQAAAOYANwAAAAAAAAAAAAAAAAAAAAgAAACWAAAADIAAAAAAAIAAAADAAAAFAADAAEAAAAUAAQAIAAAAAQABAABAAAASf//AAAASf///7gAAQAAAAAAAAAAABUAAAABADIAAAImAssACwAAMzUzESM1IRUjETMVMqysAfSsrH0B0X19/i99AAAAAAAABAA2AAEAAAAAAAEABwAAAAEAAAAAAAIABAAHAAMAAQQJAAEADgALAAMAAQQJAAIACAAZVHJhaWwgSUJvbGQAVAByAGEAaQBsACAASQBCAG8AbABkAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAsAAA=) format('truetype');unicode-range:U+0049;font-weight:600 700}
 *{box-sizing:border-box}
 :root{--ink:#203e35;--rust:#ad4726;--paper:#fbf5e7;--line:#d7caad}
 body{margin:0;color:var(--ink);font:600 clamp(17px,2.3vw,25px)/1.25 TrailI,"Trebuchet MS",system-ui,sans-serif;background:#203e35;display:grid;place-items:center;min-height:100dvh}
@@ -44,6 +44,7 @@ section{flex:1;padding:4% 4% max(60px,10%);gap:clamp(20px,4vh,42px)}
 .alphabet .tile{min-height:80px;font-size:clamp(32px,5vw,62px)}
 .alphabet small{font-size:clamp(19px,2.4vw,26px);line-height:1;right:5px;top:3px}
 .parentLink{font-size:16px;min-height:42px;padding:7px 12px}
+.resetLink{color:var(--rust);border-color:currentColor;margin-top:18px}
 .startGame{font-size:clamp(26px,5vw,46px);padding:18px 34px}
 .introArt{width:min(60vw,260px);border-radius:40%;mix-blend-mode:multiply}
 dialog{color:var(--ink);background:var(--paper);width:min(94%,640px);max-height:88dvh;border:0;border-radius:24px;padding:22px;font-size:17px}
@@ -225,8 +226,28 @@ function showParents(){
  <p class="hint">One game checks each letter’s name and sound once, in mixed order. “Not sure” counts as practice. You can leave and resume.</p>
  ${btn(run?'Resume game':assessment?'Reassess all letters':'Start game','panel.close();startScout()','dark')}
  ${assessment?practice+`<details><summary>Last completed game</summary><table><thead><tr><th>Letter</th><th>Name</th><th>Sound</th></tr></thead><tbody>${letters.map(c=>`<tr><th>${pair(c)}</th>${skills.map(k=>`<td>${assessment.includes(k+c)?'<em>Practice</em>':'Correct'}</td>`).join('')}</tr>`).join('')}</tbody></table></details>`:''}
- <p class="hint">Finishing updates practice suggestions. Stars are kept.</p>`;
- panel.showModal();
+ <p class="hint">Finishing updates practice suggestions. Stars are kept.</p>
+ ${btn('Reset progress','confirmReset()','resetLink')}`;
+ if(!panel.open)panel.showModal();
+ panel.scrollTop=0;
+}
+function confirmReset(){
+ panel.innerHTML=`<h2 id="parentTitle">Start fresh?</h2>
+ <p>This permanently clears Reading Trail’s stars, assessment answers, practice list and reading progress in this browser only.</p>
+ <p>Balloon Pop will start at the first question. This can’t be undone.</p>
+ <div class="row wide">${btn('Cancel','showParents()','dark')}${btn('Yes, reset progress','resetProgress()','primary')}</div>
+ <p role="alert"></p>`;
+ panel.querySelector('button').focus();
+}
+function resetProgress(){
+ try{localStorage.removeItem(progressKey)}
+ catch{
+   panel.querySelector('[role="alert"]').textContent='Could not clear the save. Check browser storage permissions and try again.';
+   return;
+ }
+ earned=[];position=0;focusList=null;assessment=null;run=null;scouting=false;
+ panel.close();
+ welcome();
 }
 function startScout(){
  if(!run){
